@@ -27,9 +27,7 @@ const authSlice = createSlice({
         return (
           action.type.startsWith("auth/") && action.type.endsWith("/pending")
         );  
-      },
-      (state, action) => {
-        console.log(action)
+      },(state, action) => {
         const actionName = action.type.split("/")[1];
         state.loading[actionName] = true;
 
