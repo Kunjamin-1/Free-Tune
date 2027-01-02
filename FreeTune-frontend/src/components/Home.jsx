@@ -10,8 +10,7 @@ import { getAllMusicThunk } from "../features/music/musicThunk";
 const Home = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const {success,allMusicData,loading} = useSelector((state) => state.music);
-  const { musics, getAllMusic } = useContext(MusicContext);
+  const {allMusicData} = useSelector((state) => state.music);
 
   const fetchAllMusics = async () => {
     const { success } = await dispatch(getAllMusicThunk()).unwrap();

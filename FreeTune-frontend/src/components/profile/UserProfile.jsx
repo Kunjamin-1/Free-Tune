@@ -11,11 +11,12 @@ import Button from "../ui/Button";
 import { useDispatch, useSelector } from "react-redux";
 import { addAvatarThunk, getUserDetailsThunk, logoutUserThunk } from "../../features/auth/authThunk";
 import UserProfileHeader from "./UserProfileHeader";
+import { getAllMusicThunk } from "../../features/music/musicThunk";
 
 const UserProfile = () => {
-  const { logoutUser, getUserDetails, addAvatar, deleteAvatar } =
+  const {deleteAvatar } =
     useContext(UserContext);
-  const { getAllMusic, isSongPlaying, setIsSongPlaying } =
+  const { isSongPlaying, setIsSongPlaying } =
     useContext(MusicContext);
 
   const { allMusicData } = useSelector((state) => state.music);
@@ -25,7 +26,7 @@ const UserProfile = () => {
   const dispatch = useDispatch();
 
   const [showForm, setShowForm] = useState(false);
-  const [dataOfUser,setDataOfUser] = useState({})
+  const [dataOfUser, setDataOfUser] = useState({})
   const [showLoader, setShowLoader] = useState(false);
   const [showMainLoader, setShowMainLoader] = useState(false);
   const [uploadAvatar, setUploadAvatar] = useState("");
@@ -47,20 +48,30 @@ const UserProfile = () => {
   };
 
   const fetchUserData = async () => {
-    if (!userData) {
-      const response = await dispatch(getUserDetailsThunk()).unwrap();
-      setDataOfUser(response.body);
-      const newDate = new Date(response.body.createdAt);
-      setJoinedDate(newDate);
-    }
-  };
 
+    if (!userData && Object.keys(dataOfUser).length == 0) {
+    const response = await dispatch(getUserDetailsThunk()).unwrap();
+      if(response.message === "Invalid token"){
+        navigate("/login");
+        return 
+      }
+      setDataOfUser(response.body);
+      setJoinedDate(new Date(response.body.createdAt))
+    }else{  
+      setDataOfUser(userData);
+      setJoinedDate(new Date(userData.createdAt))
+    }
+    
+  };
+  const fetchAllMusic = async () => {
+    await dispatch(getAllMusicThunk())
+  }
   useEffect(() => {
     if (localStorage.getItem("accessToken")) {
       fetchUserData();
     }
     if (allMusicData.length === 0) {
-      getAllMusic();
+      fetchAllMusic();
     }
   }, []);
 
@@ -70,7 +81,6 @@ const UserProfile = () => {
 
   const saveNewAvatar = (e) => {
     const newAvatarData = e.target.files[0];
-    console.log(newAvatarData);
     setUploadAvatar(newAvatarData);
   };
 
@@ -128,7 +138,7 @@ const UserProfile = () => {
     if (isSongPlaying) {
       setIsSongPlaying(false);
     }
-    if (response.success) { 
+    if (response.success) {
       localStorage.removeItem("accessToken");
       document.querySelector("title").innerText = "FreeTune - Login";
       navigate("/login");
@@ -158,10 +168,10 @@ const UserProfile = () => {
         <Loader />
       ) : (
         <main className="max-w-4xl mx-auto px-4 py-8 md:px-8 space-y-6">
-          
+
           <UserProfileHeader
 
-           userData={dataOfUser}
+            userData={dataOfUser}
             uploadAvatar={uploadAvatar}
             uploadUserAvatar={uploadUserAvatar}
             avatarDelete={avatarDelete}
@@ -172,14 +182,13 @@ const UserProfile = () => {
             joinedDate={joinedDate}
             setShowForm={setShowForm}
             saveNewAvatar={saveNewAvatar}
-           />
+          />
 
           <section
-            className={`${showForm ? "block" : "hidden"} transition-all duration-500 ease-in-out transform ${
-              showForm
+            className={`${showForm ? "block" : "hidden"} transition-all duration-500 ease-in-out transform ${showForm
                 ? "opacity-100 translate-y-0"
                 : "opacity-0 -translate-y-10 pointer-events-none"
-            }`}
+              }`}
           >
 
             <UpdateProfile setShowLoader={setShowMainLoader} />

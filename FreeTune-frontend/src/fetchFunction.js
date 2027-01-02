@@ -21,9 +21,7 @@ export const fetchFunction = async (endPoints, methodType = "GET", data = null) 
 
     const request = await fetch(`https://free-tune-backend.onrender.com/api/v1/${endPoints}`, options)
   
-    const response = await request.json()
-    console.log(response)
-    return response
-
+    return await request.json()
+    
 }
 

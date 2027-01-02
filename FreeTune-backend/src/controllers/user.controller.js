@@ -96,7 +96,7 @@ const loginUser = asyncHandler(async (req, res) => {
         .cookie("accessToken", accessToken, option)
         .cookie("refreshToken", refreshToken, option)
         .json(
-            new ApiResponse(200, { updatedUser, accessToken }, "user loggedIn successfully")
+            new ApiResponse(200, { userData : updatedUser, accessToken }, "user loggedIn successfully")
         )
 
 })

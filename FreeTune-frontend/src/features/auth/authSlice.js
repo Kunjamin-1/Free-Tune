@@ -45,7 +45,7 @@ const authSlice = createSlice({
         state.loading[actionName] = false;
         state.message = action.payload?.message || undefined;
         state.success = action.payload?.success || null;
-        state.userData = action.payload?.body ?? null;
+        state.userData = action.payload?.body?.userData ?? null;
       },
     );
     builder.addMatcher(
@@ -60,7 +60,6 @@ const authSlice = createSlice({
         state.loading[actionName] = false ;
         state.message = action.payload?.message || undefined;
         state.success = action.payload?.success || null;
-        state.userData = action.payload.body?.userData ?? null;
       },
     );
   },
